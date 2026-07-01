@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Grid Ikki O'lchamli Vizualizator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1e1e1e;
+            color: #e3e3e3;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h2 {
+            color: #ff9800;
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            color: #aaa;
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+
+        /* Boshqaruv paneli */
+        .controls-container {
+            background-color: #2d2d2d;
+            padding: 20px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 900px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+            margin-bottom: 25px;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 11px;
+            color: #ff9800;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        select, input[type="range"] {
+            background-color: #3e3e3e;
+            color: #fff;
+            border: 1px solid #555;
+            padding: 8px 12px;
+            border-radius: 6px;
+            outline: none;
+            cursor: pointer;
+            font-family: monospace;
+        }
+
+        .gap-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .gap-control input { flex: 1; }
+
+        /* Vizualizatsiya maydoni va O'qlar wrapperi */
+        .workspace-wrapper {
+            position: relative;
+            padding: 40px 40px 40px 50px;
+            background-color: #1a1a1a;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 900px;
+            box-sizing: border-box;
+            border: 1px solid #333;
+        }
+
+        /* O'qlar chiziqlari (Axes) */
+        .axis-x {
+            position: absolute;
+            bottom: 10px;
+            left: 50px;
+            right: 40px;
+            border-bottom: 2px dashed #555;
+            text-align: center;
+            font-size: 12px;
+            color: #888;
+            padding-bottom: 4px;
+        }
+        .axis-x::after { content: ' ➔ (X yo\'nalishi / Column Axis)'; font-weight: bold;}
+
+        .axis-y {
+            position: absolute;
+            left: 15px;
+            top: 40px;
+            bottom: 40px;
+            border-left: 2px dashed #555;
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            text-align: center;
+            font-size: 12px;
+            color: #888;
+            padding-left: 4px;
+        }
+        .axis-y::after { content: ' ➔ (Y yo\'nalishi / Row Axis)'; font-weight: bold;}
+
+        /* Grid Container */
+        .grid-container {
+            background-color: #111;
+            border: 2px solid #ff9800;
+            border-radius: 8px;
+            min-height: 300px;
+            display: grid; /* Shartli ravishda faollashadi */
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        /* Grid Items */
+        .grid-item {
+            background-color: #3a3a3a;
+            border: 1px solid #555;
+            color: #fff;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            min-height: 60px;
+            position: relative;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+
+        /* Maxsus Item stillari (Skrinshotdagi kabi tartib uchun) */
+        .grid-item::before {
+            content: 'Item';
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            font-size: 10px;
+            color: #777;
+        }
+
+        /* Jonli Kod paneli */
+        .code-box {
+            background-color: #141414;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            color: #a9ffb2;
+            white-space: pre-wrap;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 900px;
+            box-sizing: border-box;
+        }
+
+        .keyword { color: #ff79c6; }
+        .property { color: #50fa7b; }
+        .value { color: #f1fa8c; }
+    </style>
+</head>
+<body>
+
+    <h2>CSS Grid Ikki O'lchamli Tuzilma</h2>
+    <p class="subtitle">Elementlarni qatorlar va ustunlar bo'yicha boshqarish vositasi</p>
+
+    <!-- Boshqaruv elementlari -->
+    <div class="controls-container">
+        <div class="controls-grid">
+            <div class="control-group">
+                <label>display</label>
+                <select id="displayProp" onchange="updateGrid()">
+                    <option value="grid">grid</option>
+                    <option value="block">block (oddiy ketma-ketlik)</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label>grid-template-columns</label>
+                <select id="gridColumns" onchange="updateGrid()">
+                    <option value="1fr 1fr 1fr">1fr 1fr 1fr (3 ta teng ustun)</option>
+                    <option value="1fr 2fr 1fr">1fr 2fr 1fr (O'rtasi keng)</option>
+                    <option value="repeat(2, 1fr)">repeat(2, 1fr) (2 ta ustun)</option>
+                    <option value="100px 1fr 100px">100px 1fr 100px (Chetlari qat'iy)</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label>grid-template-rows</label>
+                <select id="gridRows" onchange="updateGrid()">
+                    <option value="auto auto">auto auto (Moslashuvchan qatorlar)</option>
+                    <option value="100px 150px">100px 150px (Qat'iy balandlik)</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label>justify-items (X o'qi)</label>
+                <select id="justifyItems" onchange="updateGrid()">
+                    <option value="stretch">stretch</option>
+                    <option value="start">start</option>
+                    <option value="center">center</option>
+                    <option value="end">end</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label>align-items (Y o'qi)</label>
+                <select id="alignItems" onchange="updateGrid()">
+                    <option value="stretch">stretch</option>
+                    <option value="start">start</option>
+                    <option value="center">center</option>
+                    <option value="end">end</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>gap (Elementlar oralig'i)</label>
+            <div class="gap-control">
+                <input type="range" id="gridGap" min="0" max="40" value="12" oninput="updateGrid()">
+                <span id="gapVal">12px</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- O'qlar va Grid konteyneri joylashgan hudud -->
+    <div class="workspace-wrapper">
+        <div class="axis-x"></div>
+        <div class="axis-y"></div>
+
+        <div class="grid-container" id="gridContainer">
+            <div class="grid-item" style="background-color: #2b5c8f;">1</div>
+            <div class="grid-item" style="background-color: #d15252;">2</div>
+            <div class="grid-item" style="background-color: #438a5e;">3</div>
+            <div class="grid-item" style="background-color: #894b9c;">4</div>
+            <div class="grid-item" style="background-color: #a37c37;">5</div>
+            <div class="grid-item" style="background-color: #3b8791;">6</div>
+        </div>
+    </div>
+
+    <!-- Jonli ko'rinib turadigan CSS kodi paneli -->
+    <div class="code-box" id="codeDisplay">
+        <!-- JS orqali to'ldiriladi -->
+    </div>
+
+    <script>
+        function updateGrid() {
+            const container = document.getElementById('gridContainer');
+            const codeDisplay = document.getElementById('codeDisplay');
+            
+            // Qiymatlarni yig'ib olish
+            const display = document.getElementById('displayProp').value;
+            const columns = document.getElementById('gridColumns').value;
+            const rows = document.getElementById('gridRows').value;
+            const justify = document.getElementById('justifyItems').value;
+            const align = document.getElementById('alignItems').value;
+            const gap = document.getElementById('gridGap').value;
+
+            // Gap matnini yangilash
+            document.getElementById('gapVal').innerText = gap + 'px';
+
+            // Grid konteyneriga stillarni qo'llash
+            container.style.display = display;
+            
+            if(display === 'grid') {
+                container.style.gridTemplateColumns = columns;
+                container.style.gridTemplateRows = rows;
+                container.style.justifyItems = justify;
+                container.style.alignItems = align;
+                container.style.gap = gap + 'px';
+
+                // Jonli CSS matnini yaratish
+                codeDisplay.innerHTML = `<span class="keyword">.grid-container</span> {
+    <span class="property">display</span>: <span class="value">grid</span>;
+    <span class="property">grid-template-columns</span>: <span class="value">${columns}</span>;
+    <span class="property">grid-template-rows</span>: <span class="value">${rows}</span>;
+    <span class="property">justify-items</span>: <span class="value">${justify}</span>;
+    <span class="property">align-items</span>: <span class="value">${align}</span>;
+    <span class="property">gap</span>: <span class="value">${gap}px</span>;
+}`;
+            } else {
+                // Agar display block bo'lsa, grid stillarini olib tashlash
+                container.style.gridTemplateColumns = '';
+                container.style.gridTemplateRows = '';
+                container.style.justifyItems = '';
+                container.style.alignItems = '';
+                container.style.gap = '';
+
+                codeDisplay.innerHTML = `<span class="keyword">.grid-container</span> {
+    <span class="property">display</span>: <span class="value">block</span>;
+}`;
+            }
+        }
+
+        // Dastlabki holatni sozlash
+        updateGrid();
+    </script>
+</body>
+</html>
