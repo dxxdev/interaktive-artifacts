@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interaktiv Flexbox Vizualizatori</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1e1e1e;
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h2 { color: #4caf50; }
+
+        /* Boshqaruv paneli */
+        .controls {
+            background-color: #2d2d2d;
+            padding: 20px;
+            border-radius: 8px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 12px;
+            color: #aaa;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        select, input[type="range"] {
+            background-color: #3e3e3e;
+            color: #fff;
+            border: 1px solid #555;
+            padding: 8px;
+            border-radius: 4px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* Flex Container vizuallashuvi */
+        .sandbox {
+            background-color: #111;
+            border: 2px dashed #4caf50;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 800px;
+            height: 350px;
+            transition: all 0.3s ease;
+            /* Mana shu yerda flexbox faollashadi: */
+            display: flex; 
+        }
+
+        /* Ichidagi elementlar (Flex items) */
+        .item {
+            background-color: #ff9800;
+            color: #000;
+            font-weight: bold;
+            padding: 20px;
+            margin: 0;
+            border-radius: 4px;
+            min-width: 50px;
+            text-align: center;
+            font-size: 18px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.2);
+            transition: all 0.2s ease;
+        }
+
+        /* Elementlarga alohida o'lchamlar (Skrinshotdagidek) */
+        .item-1 { background-color: #e91e63; color: white; }
+        .item-2 { background-color: #9c27b0; color: white; padding-top: 50px; } /* balandroq */
+        .item-3 { background-color: #00bcd4; width: 120px; } /* kengroq */
+        .item-4 { background-color: #4caf50; color: white; }
+        .item-5 { background-color: #ffeb3b; }
+    </style>
+</head>
+<body>
+
+    <h2>Flexbox Qanday Ishlaydi?</h2>
+
+    <div class="controls">
+        <div class="control-group">
+            <label>flex-direction</label>
+            <select id="flexDirection" onchange="updateFlex()">
+                <option value="row">row</option>
+                <option value="row-reverse">row-reverse</option>
+                <option value="column">column</option>
+                <option value="column-reverse">column-reverse</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>justify-content</label>
+            <select id="justifyContent" onchange="updateFlex()">
+                <option value="flex-start">flex-start</option>
+                <option value="center">center</option>
+                <option value="flex-end">flex-end</option>
+                <option value="space-between">space-between</option>
+                <option value="space-around">space-around</option>
+                <option value="space-evenly">space-evenly</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>align-items</label>
+            <select id="alignItems" onchange="updateFlex()">
+                <option value="stretch">stretch</option>
+                <option value="flex-start">flex-start</option>
+                <option value="center">center</option>
+                <option value="flex-end">flex-end</option>
+                <option value="baseline">baseline</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>gap (masofa)</label>
+            <input type="range" id="gapRange" min="0" max="40" value="8" oninput="updateFlex()">
+        </div>
+    </div>
+
+    <div class="sandbox" id="container">
+        <div class="item item-1">1</div>
+        <div class="item item-2">2 (baland)</div>
+        <div class="item item-3">3 (keng)</div>
+        <div class="item item-4">4</div>
+        <div class="item item-5">5</div>
+    </div>
+
+    <script>
+        function updateFlex() {
+            const container = document.getElementById('container');
+            
+            const direction = document.getElementById('flexDirection').value;
+            const justify = document.getElementById('justifyContent').value;
+            const align = document.getElementById('alignItems').value;
+            const gap = document.getElementById('gapRange').value;
+
+            // CSS xususiyatlarini jonli o'zgartiramiz
+            container.style.flexDirection = direction;
+            container.style.justifyContent = justify;
+            container.style.alignItems = align;
+            container.style.gap = gap + 'px';
+        }
+
+        // Birinchi marta yuklanganda ishga tushirish
+        updateFlex();
+    </script>
+
+</body>
+</html>
